@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PTC Dropbox Setup</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0a0b0e;
+    color: #e2e0d8;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .container {
+    max-width: 560px;
+    width: 100%;
+    padding: 2rem;
+  }
+
+  .logo {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #6a6860;
+    margin-bottom: 2rem;
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .subtitle {
+    color: #8a8880;
+    font-size: 15px;
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+  }
+
+  .step {
+    position: relative;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 12px;
+    background: #12131a;
+    border: 1px solid #1e2028;
+    border-radius: 12px;
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  .step.active {
+    border-color: #3b82f6;
+    background: #0f1320;
+  }
+
+  .step.done {
+    border-color: #22c55e;
+    background: #0f1a14;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #1e2028;
+    color: #6a6860;
+    font-size: 12px;
+    font-weight: 600;
+    margin-right: 10px;
+    transition: all 0.3s;
+  }
+
+  .step.active .step-num { background: #3b82f6; color: #fff; }
+  .step.done .step-num { background: #22c55e; color: #fff; }
+
+  .step-title {
+    font-size: 15px;
+    font-weight: 500;
+    display: inline;
+  }
+
+  .step-body {
+    margin-top: 12px;
+    display: none;
+  }
+
+  .step.active .step-body { display: block; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    color: #8a8880;
+    margin-bottom: 6px;
+    margin-top: 14px;
+  }
+
+  label:first-child { margin-top: 0; }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 10px 14px;
+    background: #0a0b0e;
+    border: 1px solid #1e2028;
+    border-radius: 8px;
+    color: #e2e0d8;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus { border-color: #3b82f6; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    margin-top: 16px;
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn:hover { background: #2563eb; }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid #1e2028;
+    color: #8a8880;
+  }
+
+  .btn-outline:hover { border-color: #3b82f6; color: #e2e0d8; background: transparent; }
+
+  .btn-success { background: #22c55e; }
+  .btn-success:hover { background: #16a34a; }
+
+  .result-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: #0a0b0e;
+    border: 1px solid #22c55e40;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    word-break: break-all;
+  }
+
+  .result-box .key { color: #8a8880; }
+  .result-box .val { color: #22c55e; }
+
+  .hint {
+    font-size: 12px;
+    color: #6a6860;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  .permissions-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .perm {
+    padding: 6px 10px;
+    background: #1e2028;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: #8a8880;
+  }
+
+  .error {
+    padding: 10px 14px;
+    background: #1a0f0f;
+    border: 1px solid #ef444440;
+    border-radius: 8px;
+    color: #ef4444;
+    font-size: 13px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .copy-btn {
+    padding: 4px 10px;
+    background: #1e2028;
+    border: none;
+    border-radius: 4px;
+    color: #8a8880;
+    font-size: 11px;
+    cursor: pointer;
+    float: right;
+  }
+  .copy-btn:hover { color: #e2e0d8; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo">Prime Time Consulting · Dropbox Setup</div>
+  <h1>Poveži Dropbox z AI sistemom</h1>
+  <p class="subtitle">Ta čarovnik te vodi skozi nastavitev Dropbox API dostopa za avtomatizirano sortiranje dokumentov.</p>
+
+  <!-- STEP 1 -->
+  <div class="step active" id="step1">
+    <span class="step-num">1</span>
+    <span class="step-title">Ustvari Dropbox App</span>
+    <div class="step-body">
+      <p style="font-size:13px;color:#8a8880;line-height:1.6;">
+        Odpri Dropbox App Console in ustvari novo aplikacijo:
+      </p>
+      <a href="https://www.dropbox.com/developers/apps/create" target="_blank" class="btn" style="margin-top:12px;">
+        Odpri Dropbox App Console →
+      </a>
+      <div style="margin-top:16px;font-size:13px;color:#8a8880;line-height:1.8;">
+        Nastavitve:<br>
+        · API: <strong style="color:#e2e0d8;">Scoped access</strong><br>
+        · Tip: <strong style="color:#e2e0d8;">Full Dropbox</strong><br>
+        · Ime: <strong style="color:#e2e0d8;">PTC-Finance-Sorter</strong>
+      </div>
+      <p style="font-size:13px;color:#8a8880;margin-top:16px;">Potem v <strong style="color:#e2e0d8;">Permissions</strong> zavihku vklopi:</p>
+      <div class="permissions-list">
+        <div class="perm">files.content.read</div>
+        <div class="perm">files.content.write</div>
+        <div class="perm">files.metadata.read</div>
+        <div class="perm">files.metadata.write</div>
+      </div>
+      <p class="hint">⚠ Po spremembi permissionsov klikni "Submit" na dnu strani!</p>
+
+      <label>App Key (iz Settings zavihka)</label>
+      <input type="text" id="appKey" placeholder="npr. abc123xyz456">
+      <label>App Secret</label>
+      <input type="text" id="appSecret" placeholder="npr. def789ghi012">
+
+      <div style="margin-top:16px;">
+        <label>Redirect URI — kopiraj to in dodaj v Settings → OAuth 2 → Redirect URIs:</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="redirectUri" readonly style="flex:1;color:#3b82f6;">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('redirectUri').value)">kopiraj</button>
+        </div>
+      </div>
+
+      <button class="btn" style="margin-top:20px;" onclick="goToStep2()">Naprej →</button>
+      <div class="error" id="err1"></div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step" id="step2">
+    <span class="step-num">2</span>
+    <span class="step-title">Avtoriziraj dostop</span>
+    <div class="step-body">
+      <p style="font-size:13px;color:#8a8880;line-height:1.6;">
+        Klikni spodaj — odpre se Dropbox, kjer potrdiš dostop. Po potrditvi te vrne nazaj sem.
+      </p>
+      <button class="btn" onclick="startOAuth()">Avtoriziraj v Dropboxu →</button>
+      <div class="error" id="err2"></div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step" id="step3">
+    <span class="step-num">3</span>
+    <span class="step-title">Pridobi trajni token</span>
+    <div class="step-body">
+      <p style="font-size:13px;color:#8a8880;line-height:1.6;">
+        Menjam authorization code za trajni refresh token...
+      </p>
+      <div id="tokenResult" style="display:none;">
+        <div class="result-box">
+          <button class="copy-btn" onclick="copyAll()">kopiraj vse</button>
+          <span class="key">APP_KEY=</span><span class="val" id="rAppKey"></span><br>
+          <span class="key">APP_SECRET=</span><span class="val" id="rAppSecret"></span><br>
+          <span class="key">REFRESH_TOKEN=</span><span class="val" id="rRefresh"></span><br>
+          <span class="key">ACCESS_TOKEN=</span><span class="val" id="rAccess"></span>
+        </div>
+        <p class="hint" style="color:#22c55e;">
+          ✓ Refresh token je trajen — ne poteče. Access token se avtomatsko obnavlja.<br>
+          Kopiraj te vrednosti in jih daj Claudu v chat.
+        </p>
+      </div>
+      <div class="error" id="err3"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Set redirect URI to current page
+  const currentUrl = window.location.href.split('?')[0].split('#')[0];
+  document.getElementById('redirectUri').value = currentUrl;
+
+  let appKey = '', appSecret = '', authCode = '';
+
+  // Check if we're returning from OAuth
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('code')) {
+    authCode = params.get('code');
+    // Restore app credentials from localStorage
+    appKey = localStorage.getItem('dbx_app_key') || '';
+    appSecret = localStorage.getItem('dbx_app_secret') || '';
+    if (appKey && appSecret) {
+      // Jump to step 3
+      setStep(1, 'done');
+      setStep(2, 'done');
+      setStep(3, 'active');
+      exchangeCode();
+    }
+  }
+
+  function setStep(num, state) {
+    const el = document.getElementById('step' + num);
+    el.className = 'step ' + state;
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function goToStep2() {
+    appKey = document.getElementById('appKey').value.trim();
+    appSecret = document.getElementById('appSecret').value.trim();
+    if (!appKey || !appSecret) {
+      showError('err1', 'Vnesi App Key in App Secret!');
+      return;
+    }
+    localStorage.setItem('dbx_app_key', appKey);
+    localStorage.setItem('dbx_app_secret', appSecret);
+    setStep(1, 'done');
+    setStep(2, 'active');
+  }
+
+  function startOAuth() {
+    const redirectUri = encodeURIComponent(currentUrl);
+    const url = `https://www.dropbox.com/oauth2/authorize?client_id=${appKey}&redirect_uri=${redirectUri}&response_type=code&token_access_type=offline`;
+    window.location.href = url;
+  }
+
+  async function exchangeCode() {
+    try {
+      const body = new URLSearchParams({
+        code: authCode,
+        grant_type: 'authorization_code',
+        client_id: appKey,
+        client_secret: appSecret,
+        redirect_uri: currentUrl
+      });
+
+      const resp = await fetch('https://api.dropboxapi.com/oauth2/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      });
+
+      const data = await resp.json();
+
+      if (data.refresh_token) {
+        document.getElementById('rAppKey').textContent = appKey;
+        document.getElementById('rAppSecret').textContent = appSecret;
+        document.getElementById('rRefresh').textContent = data.refresh_token;
+        document.getElementById('rAccess').textContent = data.access_token;
+        document.getElementById('tokenResult').style.display = 'block';
+
+        // Clear stored secrets
+        localStorage.removeItem('dbx_app_key');
+        localStorage.removeItem('dbx_app_secret');
+
+        // Clean URL
+        history.replaceState(null, '', currentUrl);
+      } else {
+        showError('err3', 'Napaka: ' + (data.error_description || JSON.stringify(data)));
+      }
+    } catch (e) {
+      showError('err3', 'Napaka pri izmenjavi tokena: ' + e.message);
+    }
+  }
+
+  function copyAll() {
+    const text = `APP_KEY=${document.getElementById('rAppKey').textContent}\nAPP_SECRET=${document.getElementById('rAppSecret').textContent}\nREFRESH_TOKEN=${document.getElementById('rRefresh').textContent}\nACCESS_TOKEN=${document.getElementById('rAccess').textContent}`;
+    navigator.clipboard.writeText(text);
+    document.querySelector('.copy-btn').textContent = '✓ kopirano';
+    setTimeout(() => document.querySelector('.copy-btn').textContent = 'kopiraj vse', 2000);
+  }
+</script>
+
+</body>
+</html>
